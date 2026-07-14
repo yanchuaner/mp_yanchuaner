@@ -1,64 +1,130 @@
 // ============================================================
-// 微信一键登录页
-// 点击按钮 → wx.login() → /api/auth/wechat-login → 存储 token
+// 微信登录页
+// 点击按钮 → wx.login() → /api/mp/auth/wechat-login → 存储 token
 // ============================================================
 
-import { View, Text, Button } from '@tarojs/components'
+import { useEffect, useState } from 'react'
+import {
+  View,
+  Text,
+  Button,
+  Checkbox,
+  CheckboxGroup,
+  Input,
+  Label,
+} from '@tarojs/components'
 import Taro from '@tarojs/taro'
+import Card from '@/components/Card'
 import { useAuth } from '@/hooks/useAuth'
 import './login.scss'
 
 export default function LoginPage() {
-  const { isLoggedIn, login } = useAuth()
+  const { isLoggedIn, checking, error, login, devLogin } = useAuth()
+  const [devUserId, setDevUserId] = useState('')
+  const [privacyAccepted, setPrivacyAccepted] = useState(false)
 
-  // 已登录自动跳到首页
-  if (isLoggedIn) {
-    Taro.switchTab({ url: '/pages/index/index' })
-    return null
-  }
+  useEffect(() => {
+    if (isLoggedIn) void Taro.switchTab({ url: '/pages/index/index' })
+  }, [isLoggedIn])
 
   const handleLogin = async () => {
+    if (!privacyAccepted) {
+      Taro.showToast({ title: '请先阅读并同意隐私说明', icon: 'none' })
+      return
+    }
     const success = await login()
-    if (success) {
-      Taro.switchTab({ url: '/pages/index/index' })
-    } else {
-      Taro.showToast({ title: '登录失败，请重试', icon: 'none' })
+    if (!success) {
+      Taro.showToast({ title: '登录失败，请查看页面提示', icon: 'none' })
     }
   }
 
+  const handleDevLogin = async () => {
+    if (!privacyAccepted) {
+      Taro.showToast({ title: '请先阅读并同意隐私说明', icon: 'none' })
+      return
+    }
+    const success = await devLogin(devUserId)
+    if (!success) {
+      Taro.showToast({ title: '模拟登录失败，请查看页面提示', icon: 'none' })
+    }
+  }
+
+  if (isLoggedIn) return null
+
   return (
     <View className='login-page'>
-      {/* 品牌区域 */}
       <View className='login-brand'>
         <View className='login-icon'>
           <Text className='login-icon-text'>燕</Text>
         </View>
-        <Text className='login-title'>燕中校友数字母港</Text>
+        <Text className='login-title'>燕中校友汇</Text>
         <Text className='login-subtitle'>
-          连接毕业校友、在校生与老师的公益数字平台
+          深圳市燕川中学校友服务平台
         </Text>
       </View>
 
-      {/* 登录按钮区 */}
       <View className='login-action'>
-        <View className='glass-card login-card'>
-          <Text className='login-card-title'>微信一键登录</Text>
-          <Text className='login-card-desc'>
-            授权后即可访问校友通讯录、纪念卡、活动报名等功能
-          </Text>
-          <Button className='btn-primary login-btn' onTap={handleLogin}>
-            <Text className='login-btn-text'>微信用户一键登录</Text>
+        <Card
+          className='login-card'
+          variant='glass'
+          title='微信登录'
+          description='登录后即可浏览动态、报名活动'
+        >
+          <View className='privacy-consent'>
+            <CheckboxGroup
+              onChange={event =>
+                setPrivacyAccepted(event.detail.value.includes('accepted'))
+              }
+            >
+              <Label className='privacy-checkbox-label'>
+                <Checkbox
+                  value='accepted'
+                  checked={privacyAccepted}
+                  color='#3656B0'
+                />
+                <Text className='privacy-consent-text'>我已阅读并同意</Text>
+              </Label>
+            </CheckboxGroup>
+            <View
+              className='privacy-link'
+              onTap={() => Taro.navigateTo({ url: '/pages/privacy/privacy' })}
+            >
+              <Text className='privacy-link-text'>《隐私说明》</Text>
+            </View>
+          </View>
+          <Button
+            className='btn-primary login-btn'
+            loading={checking}
+            disabled={checking || !privacyAccepted}
+            onTap={handleLogin}
+          >
+            <Text className='login-btn-text'>使用微信登录</Text>
           </Button>
-          <Text className='login-card-hint'>
-            点击即表示同意《用户服务协议》和《隐私政策》
-          </Text>
-        </View>
+          {MP_DEV_MOCK_LOGIN_ENABLED && (
+            <View className='login-dev-tools'>
+              <Input
+                className='login-dev-input'
+                value={devUserId}
+                placeholder='开发测试用户 ID'
+                disabled={checking}
+                onInput={event => setDevUserId(event.detail.value)}
+              />
+              <Button
+                className='login-dev-button'
+                disabled={checking || !privacyAccepted || !devUserId.trim()}
+                onTap={handleDevLogin}
+              >
+                开发模拟登录
+              </Button>
+            </View>
+          )}
+          {error && <Text className='login-error'>{error.message}</Text>}
+        </Card>
       </View>
 
-      {/* 底部 */}
       <View className='login-footer'>
         <Text className='login-footer-text'>
-          想要获取口令，请关注校友会微信公众号「燕中校友汇」
+          燕中校友会 · 公益服务项目
         </Text>
       </View>
     </View>

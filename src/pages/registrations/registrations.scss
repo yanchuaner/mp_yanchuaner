@@ -1,0 +1,108 @@
+.registrations-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24px;
+  background: #F6F7F9;
+}
+
+.page-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.state-title {
+  color: #111827;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.state-text {
+  margin-top: 12px;
+  color: #6B7280;
+  font-size: 25px;
+  line-height: 1.5;
+}
+
+.state-button {
+  margin-top: 24px;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--color-brand);
+  font-size: 26px;
+}
+
+.registration-item {
+  margin-bottom: 20px;
+  padding: 28px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  background: #FFFFFF;
+  box-shadow: var(--shadow-sm);
+}
+
+.registration-item-hover {
+  background: #F9FAFB;
+}
+
+.registration-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.registration-title {
+  flex: 1;
+  min-width: 0;
+  color: #111827;
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.status-tag {
+  flex: 0 0 auto;
+  margin-left: 20px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: #F3F4F6;
+  color: #6B7280;
+  font-size: 21px;
+}
+
+.status-tag-pending {
+  background: #FFF7ED;
+  color: #C2410C;
+}
+
+.status-tag-approved {
+  background: #ECFDF3;
+  color: #047857;
+}
+
+.status-tag-rejected {
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
+.registration-meta,
+.registration-created {
+  display: block;
+}
+
+.registration-meta {
+  margin-top: 10px;
+  color: #4B5563;
+  font-size: 24px;
+}
+
+.registration-created {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #E5E7EB;
+  color: #9CA3AF;
+  font-size: 21px;
+}

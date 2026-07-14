@@ -1,5 +1,5 @@
 // ============================================================
-// 燕中校友数字母港 — 全局组件样式
+// 燕中校友汇 - 全局组件样式
 // CSS 变量在 app.css 中通过 Tailwind @layer base 定义
 // ============================================================
 
@@ -7,29 +7,24 @@
 page {
   font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
   font-size: 28px;
+  line-height: 1.5;
   color: var(--color-brand-fg);
   background-color: var(--color-surface-muted);
 }
 
-// ============================================================
-// 组件类 — 参考 Web 端 globals.css @layer components
-// ============================================================
-
-// 毛玻璃卡片
-.glass-card {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(20px);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--color-border-line);
+view,
+scroll-view,
+swiper,
+swiper-item,
+image,
+button,
+input,
+textarea {
+  box-sizing: border-box;
 }
 
-// 通用卡片
-.card {
-  background: var(--color-surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--color-border-line);
+button::after {
+  border: none;
 }
 
 // 主按钮
@@ -37,12 +32,14 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: 88px;
   background: var(--color-brand);
   color: #FFFFFF;
   border-radius: var(--radius-btn);
   font-size: 32px;
   font-weight: 600;
-  padding: 16px 32px;
+  line-height: 1.2;
+  padding: 0 32px;
   border: none;
   transition: opacity 0.2s;
 
@@ -56,12 +53,14 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(124, 58, 237, 0.1);
+  min-height: 88px;
+  background: rgba(54, 86, 176, 0.1);
   color: var(--color-brand);
   border-radius: var(--radius-btn);
   font-size: 32px;
   font-weight: 500;
-  padding: 16px 32px;
+  line-height: 1.2;
+  padding: 0 32px;
   border: 1px solid var(--color-border-line);
   transition: opacity 0.2s;
 
@@ -73,7 +72,8 @@ page {
 // 输入框
 .input {
   width: 100%;
-  padding: 16px 20px;
+  min-height: 88px;
+  padding: 0 24px;
   background: var(--color-surface);
   border: 1px solid var(--color-border-line);
   border-radius: var(--radius-btn);

@@ -5,22 +5,28 @@ import { UnifiedWebpackPluginV5 } from 'weapp-tailwindcss/webpack'
 import devConfig from './dev'
 import prodConfig from './prod'
 
-export default defineConfig(async (merge, { command, mode }) => {
+export default defineConfig(async (merge) => {
+  const devMockLoginEnabled =
+    process.env.NODE_ENV !== 'production' &&
+    process.env.MP_DEV_MOCK_LOGIN_ENABLED === 'true'
+
   const baseConfig: UserConfigExport = {
-    projectName: 'miniapp_yanchuaner',
+    projectName: 'mp_yanchuaner',
     date: '2026-6-17',
-    designWidth: 375,
+    designWidth: 750,
     deviceRatio: {
-      375: 2 / 1,
-      640: 2 / 2.34,
+      640: 2.34 / 2,
       750: 1,
-      828: 2 / 1.81,
+      828: 1.81 / 2,
     },
     sourceRoot: 'src',
     outputRoot: 'dist',
     plugins: [],
     defineConstants: {
-      API_BASE_URL: JSON.stringify('https://yanchuaner.cn'),
+      API_BASE_URL: JSON.stringify(
+        process.env.MP_API_BASE_URL || 'https://yanchuaner.cn',
+      ),
+      MP_DEV_MOCK_LOGIN_ENABLED: JSON.stringify(devMockLoginEnabled),
     },
     copy: {
       patterns: [],

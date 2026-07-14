@@ -1,0 +1,147 @@
+.news-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24px;
+  background: #F6F7F9;
+}
+
+.page-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.state-title {
+  color: #111827;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.state-text {
+  margin-top: 12px;
+  color: #6B7280;
+  font-size: 25px;
+  line-height: 1.5;
+}
+
+.state-button,
+.load-more-button {
+  margin-top: 24px;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--color-brand);
+  font-size: 26px;
+}
+
+.news-list {
+  overflow: hidden;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.news-item {
+  display: flex;
+  min-height: 176px;
+  padding: 24px;
+  border-bottom: 1px solid #E5E7EB;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.news-item-hover {
+  background: #F9FAFB;
+}
+
+.news-image {
+  flex: 0 0 auto;
+  width: 180px;
+  height: 132px;
+  border-radius: 6px;
+  background: #E5E7EB;
+}
+
+.news-image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #F3F0FF;
+}
+
+.placeholder-day,
+.placeholder-month {
+  display: block;
+  color: var(--color-brand-fg);
+}
+
+.placeholder-day {
+  font-size: 38px;
+  font-weight: 700;
+}
+
+.placeholder-month {
+  margin-top: 4px;
+  font-size: 20px;
+}
+
+.news-copy {
+  flex: 1;
+  min-width: 0;
+  margin-left: 24px;
+}
+
+.news-title,
+.news-summary,
+.news-date {
+  display: block;
+}
+
+.news-title {
+  color: #111827;
+  font-size: 29px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.news-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 8px;
+  color: #6B7280;
+  font-size: 24px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.news-date {
+  margin-top: 12px;
+  color: #9CA3AF;
+  font-size: 21px;
+}
+
+.list-error,
+.list-end {
+  display: block;
+  margin-top: 24px;
+  font-size: 23px;
+  text-align: center;
+}
+
+.list-error {
+  color: #B91C1C;
+}
+
+.list-end {
+  color: #9CA3AF;
+}
+
+.load-more-button {
+  width: 100%;
+}

@@ -1,0 +1,46 @@
+.privacy-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px 32px 64px;
+  background: #FFFFFF;
+}
+
+.privacy-title,
+.privacy-lead,
+.section-title,
+.section-text {
+  display: block;
+}
+
+.privacy-title {
+  color: #111827;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.privacy-lead {
+  margin-top: 18px;
+  color: #4B5563;
+  font-size: 26px;
+  line-height: 1.75;
+}
+
+.privacy-section {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid #E5E7EB;
+}
+
+.section-title {
+  color: #111827;
+  font-size: 29px;
+  font-weight: 650;
+}
+
+.section-text {
+  margin-top: 14px;
+  color: #374151;
+  font-size: 26px;
+  line-height: 1.8;
+}

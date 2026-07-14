@@ -3,7 +3,8 @@
 // 与 Web 端 GlassCard 组件风格一致
 // ============================================================
 
-import { View, ViewProps } from '@tarojs/components'
+import type { ViewProps } from '@tarojs/components'
+import Card from './Card'
 
 interface GlassCardProps extends ViewProps {
   children?: React.ReactNode
@@ -12,8 +13,8 @@ interface GlassCardProps extends ViewProps {
 
 export default function GlassCard({ children, className = '', ...props }: GlassCardProps) {
   return (
-    <View className={`glass-card ${className}`} {...props}>
+    <Card className={className} variant='glass' {...props}>
       {children}
-    </View>
+    </Card>
   )
 }

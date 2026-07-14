@@ -1,20 +1,11 @@
 import { Component, PropsWithChildren } from 'react'
-import Taro from '@tarojs/taro'
+import { initializeAuth } from '@/hooks/useAuth'
 import './app.css'
 import './app.scss'
 
 class App extends Component<PropsWithChildren> {
   componentDidMount() {
-    // 检查登录状态：从 Storage 读取 token
-    Taro.checkSession({
-      success: () => {
-        console.log('[App] 微信会话有效')
-      },
-      fail: () => {
-        console.log('[App] 微信会话已过期，需要重新登录')
-        Taro.removeStorageSync('yc_access_token')
-      },
-    })
+    void initializeAuth()
   }
 
   // 对应 onShow

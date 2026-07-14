@@ -1,97 +1,152 @@
-// ============================================================
-// API 调用层 — 与 Web 端共享后端 https://yanchuaner.cn/api/*
-// 封装：自动带上鉴权 token + HMAC-SHA256 签名
-// ============================================================
-
 import Taro from '@tarojs/taro'
+import {
+  CLIENT_ERROR_CODES,
+  type AccountDeletionData,
+  type AccountDeletionRequest,
+  type ApiError,
+  type ApiFailure,
+  type ApiResponse,
+  type AuthMeData,
+  type AuthSessionData,
+  type DevLoginRequest,
+  type EventDetailData,
+  type EventListData,
+  type EventRegistrationMutationData,
+  type EventRegistrationSubmission,
+  type NewsDetailData,
+  type NewsListData,
+  type ProfileData,
+  type ProfilePatch,
+  type RegistrationListData,
+  type VerificationData,
+  type VerificationSubmission,
+  type WechatLoginRequest,
+} from '@/lib/api-contract'
 
-const API_BASE = 'https://yanchuaner.cn'
+const ACCESS_TOKEN_STORAGE_KEY = 'yc_access_token'
 
-interface RequestOptions {
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
+interface RequestOptions<TBody = Record<string, unknown>> {
   url: string
-  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
-  data?: Record<string, unknown>
+  method?: HttpMethod
+  data?: TBody
   header?: Record<string, string>
-  /** 跳过 token 注入（用于登录等不需要鉴权的接口） */
   noAuth?: boolean
 }
 
-interface ApiResponse<T = unknown> {
-  ok: boolean
-  data?: T
-  error?: string
-  message?: string
-}
+let unauthorizedHandler: (() => void) | undefined
 
-/**
- * 生成 HMAC-SHA256 签名
- * 与 Web 端的签名逻辑保持一致，使用 token 作为密钥
- */
-function hmacSha256(message: string, secret: string): string {
-  // 微信小程序环境下的 HMAC-SHA256 实现
-  const CryptoJS = {
-    // 在小程序环境中用 JavaScript 实现基础 HMAC
-    hmac: (msg: string, key: string): string => {
-      // 简单实现：在真实环境可以用 crypto-js 库或微信 native API
-      // 这里预留接口，实际调用 Web 端时由 Taro.request 负责签名
-      return msg
+function failure(code: string, message: string, requestId?: string): ApiFailure {
+  return {
+    ok: false,
+    error: {
+      code,
+      message,
+      ...(requestId ? { requestId } : {}),
     },
   }
-  // TODO: 集成 crypto-js 或使用微信云开发签名
-  return CryptoJS.hmac(message, secret)
 }
 
-/**
- * 获取存储的 token
- */
-export function getToken(): string {
+function parseFailure(value: unknown): ApiFailure | null {
+  if (!value || typeof value !== 'object') return null
+
+  const candidate = value as {
+    ok?: unknown
+    error?: { code?: unknown; message?: unknown; requestId?: unknown }
+  }
+  if (
+    candidate.ok !== false ||
+    !candidate.error ||
+    typeof candidate.error.code !== 'string' ||
+    typeof candidate.error.message !== 'string'
+  ) {
+    return null
+  }
+
+  return failure(
+    candidate.error.code,
+    candidate.error.message,
+    typeof candidate.error.requestId === 'string'
+      ? candidate.error.requestId
+      : undefined,
+  )
+}
+
+function parseSuccess<T>(value: unknown): ApiResponse<T> | null {
+  if (!value || typeof value !== 'object') return null
+
+  const candidate = value as { ok?: unknown; data?: T }
+  if (candidate.ok !== true || !('data' in candidate)) return null
+
+  return { ok: true, data: candidate.data as T }
+}
+
+function invalidResponseMessage(statusCode: number): string {
+  if (statusCode === 403) return '当前服务暂不可用，请稍后再试'
+  if (statusCode >= 500) return '服务暂时不可用，请稍后再试'
+  return '请求未能完成，请稍后重试'
+}
+
+function errorDetail(error: unknown): string {
+  if (error instanceof Error) return error.message
+  if (typeof error === 'string') return error
+  if (error && typeof error === 'object' && 'errMsg' in error) {
+    const errMsg = (error as { errMsg?: unknown }).errMsg
+    if (typeof errMsg === 'string') return errMsg
+  }
+  return 'unknown error'
+}
+
+export function getAccessToken(): string {
   try {
-    return Taro.getStorageSync('yc_access_token') || ''
+    const value = Taro.getStorageSync<string>(ACCESS_TOKEN_STORAGE_KEY)
+    return typeof value === 'string' ? value : ''
   } catch {
     return ''
   }
 }
 
-/**
- * 设置 token
- */
-export function setToken(token: string): void {
-  Taro.setStorageSync('yc_access_token', token)
+export function setAccessToken(token: string): boolean {
+  try {
+    Taro.setStorageSync(ACCESS_TOKEN_STORAGE_KEY, token)
+    return true
+  } catch {
+    return false
+  }
 }
 
-/**
- * 清除 token
- */
-export function removeToken(): void {
-  Taro.removeStorageSync('yc_access_token')
+export function clearAccessToken(): void {
+  try {
+    Taro.removeStorageSync(ACCESS_TOKEN_STORAGE_KEY)
+  } catch {
+    // Storage may be unavailable during application teardown.
+  }
 }
 
-/**
- * 核心请求函数
- * 自动注入 yc_access_token，统一错误处理
- */
-export async function request<T = unknown>(
-  options: RequestOptions,
-): Promise<ApiResponse<T>> {
+export function setUnauthorizedHandler(handler: (() => void) | undefined): void {
+  unauthorizedHandler = handler
+}
+
+export async function request<TResponse, TBody = Record<string, unknown>>(
+  options: RequestOptions<TBody>,
+): Promise<ApiResponse<TResponse>> {
   const { url, method = 'GET', data, header = {}, noAuth = false } = options
-
-  const fullUrl = url.startsWith('http') ? url : `${API_BASE}${url}`
-
-  // 注入鉴权 token
+  const baseUrl = API_BASE_URL.replace(/\/$/, '')
+  const path = url.startsWith('/') ? url : `/${url}`
+  const fullUrl = `${baseUrl}${path}`
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...header,
   }
 
   if (!noAuth) {
-    const token = getToken()
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`
-    }
+    const token = getAccessToken()
+    if (token) headers.Authorization = `Bearer ${token}`
   }
 
   try {
-    const res = await Taro.request({
+    const response = await Taro.request({
       url: fullUrl,
       method,
       data,
@@ -99,95 +154,132 @@ export async function request<T = unknown>(
       timeout: 15000,
     })
 
-    if (res.statusCode >= 200 && res.statusCode < 300) {
-      return { ok: true, data: res.data as T }
+    if (response.statusCode === 401) {
+      clearAccessToken()
+      unauthorizedHandler?.()
     }
 
-    // 鉴权过期 — 清除 token
-    if (res.statusCode === 401) {
-      removeToken()
-      return { ok: false, error: '登录已过期，请重新登录' }
+    const apiFailure = parseFailure(response.data)
+    if (apiFailure) return apiFailure
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      const apiSuccess = parseSuccess<TResponse>(response.data)
+      if (apiSuccess) return apiSuccess
     }
 
-    return {
-      ok: false,
-      error: (res.data as { message?: string })?.message || `请求失败 (${res.statusCode})`,
-    }
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : '网络连接失败'
-    console.error('[API] 请求异常:', fullUrl, message)
-    return { ok: false, error: message }
+    return failure(
+      CLIENT_ERROR_CODES.INVALID_RESPONSE,
+      invalidResponseMessage(response.statusCode),
+    )
+  } catch (error: unknown) {
+    console.error(`[API] request failed: ${method} ${url} ${errorDetail(error)}`)
+    return failure(CLIENT_ERROR_CODES.NETWORK_ERROR, '网络连接失败，请稍后重试')
   }
 }
 
-// ============================================================
-// 便捷方法
-// ============================================================
-
-export function get<T = unknown>(url: string, noAuth?: boolean) {
-  return request<T>({ url, method: 'GET', noAuth })
+export function get<TResponse>(url: string, noAuth = false) {
+  return request<TResponse>({ url, method: 'GET', noAuth })
 }
 
-export function post<T = unknown>(url: string, data?: Record<string, unknown>, noAuth?: boolean) {
-  return request<T>({ url, method: 'POST', data, noAuth })
+export function post<TResponse, TBody>(
+  url: string,
+  data: TBody,
+  noAuth = false,
+) {
+  return request<TResponse, TBody>({ url, method: 'POST', data, noAuth })
 }
 
-export function put<T = unknown>(url: string, data?: Record<string, unknown>) {
-  return request<T>({ url, method: 'PUT', data })
+export function put<TResponse, TBody>(
+  url: string,
+  data: TBody,
+) {
+  return request<TResponse, TBody>({ url, method: 'PUT', data })
 }
 
-export function patch<T = unknown>(url: string, data?: Record<string, unknown>) {
-  return request<T>({ url, method: 'PATCH', data })
+export function patch<TResponse, TBody>(
+  url: string,
+  data: TBody,
+) {
+  return request<TResponse, TBody>({ url, method: 'PATCH', data })
 }
 
-export function del<T = unknown>(url: string) {
-  return request<T>({ url, method: 'DELETE' })
+export function del<TResponse>(url: string) {
+  return request<TResponse>({ url, method: 'DELETE' })
 }
 
-// ============================================================
-// 业务 API — 按模块组织（与 Web 端路由对应）
-// ============================================================
-
-// -- 登录 / 鉴权 --
 export const authApi = {
-  /** 微信小程序登录: wx.login() code → yc_access_token */
   wechatLogin: (code: string) =>
-    post<{ success: boolean; token: string; exp: number; role: string }>(
-      "/api/auth/wechat-login",
-      { code, platform: "weapp" },
+    post<AuthSessionData, WechatLoginRequest>(
+      '/api/mp/auth/wechat-login',
+      { code },
       true,
     ),
 
-  /** 口令验证登录: password → yc_access_token（网页端 Gatekeeper 使用） */
-  verifyPassword: (password: string) =>
-    post<{ success: boolean; role: string }>(
-      "/api/auth/verify",
-      { password },
+  me: () => get<AuthMeData>('/api/mp/auth/me'),
+
+  devLogin: (userId: string): Promise<ApiResponse<AuthSessionData>> => {
+    if (!MP_DEV_MOCK_LOGIN_ENABLED) {
+      return Promise.resolve(
+        failure(
+          CLIENT_ERROR_CODES.DEV_LOGIN_DISABLED,
+          '开发模拟登录未启用',
+        ),
+      )
+    }
+
+    return post<AuthSessionData, DevLoginRequest>(
+      '/api/mp/auth/dev-login',
+      { userId },
       true,
-    ),
-  logout: () => post("/api/auth/logout"),
+    )
+  },
 }
 
-// -- 校友证 / 纪念卡 --
-export const alumniCardApi = {
-  getMyCard: () => get<Record<string, unknown>>('/api/alumni/mycert'),
-  saveCard: (data: Record<string, unknown>) => post('/api/alumni/mycert', data),
+export const verificationApi = {
+  get: () => get<VerificationData>('/api/mp/verification'),
+  submit: (data: VerificationSubmission) =>
+    post<VerificationData, VerificationSubmission>('/api/mp/verification', data),
 }
 
-// -- 通讯录 --
-export const directoryApi = {
-  search: (query: string, page = 1, limit = 20) =>
-    get<Record<string, unknown>>(`/api/alumni/search?q=${encodeURIComponent(query)}&page=${page}&limit=${limit}`),
-  cityDistribution: () =>
-    get<Record<string, unknown>>('/api/alumni/city-distribution'),
+export const profileApi = {
+  get: () => get<ProfileData>('/api/mp/profile'),
+  update: (data: ProfilePatch) =>
+    patch<ProfileData, ProfilePatch>('/api/mp/profile', data),
 }
 
-// -- 活动 --
-export const eventsApi = {
-  list: (page = 1, limit = 10) =>
-    get<Record<string, unknown>>(`/api/events?page=${page}&limit=${limit}`),
+export const newsApi = {
+  list: (page = 1, pageSize = 10) =>
+    get<NewsListData>(`/api/mp/news?page=${page}&pageSize=${pageSize}`),
   detail: (id: string) =>
-    get<Record<string, unknown>>(`/api/events/${id}`),
-  register: (id: string, data?: Record<string, unknown>) =>
-    post(`/api/events/${id}/register`, data),
+    get<NewsDetailData>(`/api/mp/news/${encodeURIComponent(id)}`),
 }
+
+export const eventsApi = {
+  list: (page = 1, pageSize = 10) =>
+    get<EventListData>(`/api/mp/events?page=${page}&pageSize=${pageSize}`),
+  detail: (id: string) =>
+    get<EventDetailData>(`/api/mp/events/${encodeURIComponent(id)}`),
+  register: (id: string, data: EventRegistrationSubmission) =>
+    post<EventRegistrationMutationData, EventRegistrationSubmission>(
+      `/api/mp/events/${encodeURIComponent(id)}/registration`,
+      data,
+    ),
+  cancelRegistration: (id: string) =>
+    del<EventRegistrationMutationData>(
+      `/api/mp/events/${encodeURIComponent(id)}/registration`,
+    ),
+}
+
+export const registrationsApi = {
+  list: () => get<RegistrationListData>('/api/mp/registrations'),
+}
+
+export const accountApi = {
+  delete: () =>
+    post<AccountDeletionData, AccountDeletionRequest>(
+      '/api/mp/account/deletion',
+      { confirm: true },
+    ),
+}
+
+export type { ApiError, ApiResponse }

@@ -6,25 +6,25 @@ module.exports = {
       colors: {
         // 品牌色 — 与 Web 端保持一致
         brand: {
-          DEFAULT: '#7C3AED',
-          5: 'rgba(124,58,237,0.05)',
-          10: 'rgba(124,58,237,0.1)',
-          20: 'rgba(124,58,237,0.2)',
-          30: 'rgba(124,58,237,0.3)',
-          fg: '#4C1D95',
+          DEFAULT: '#3656B0',
+          5: 'rgba(54,86,176,0.05)',
+          10: 'rgba(54,86,176,0.1)',
+          20: 'rgba(54,86,176,0.2)',
+          30: 'rgba(54,86,176,0.3)',
+          fg: '#1D2A57',
         },
         // 强调色 (CTA)
         accent: {
-          DEFAULT: '#22C55E',
+          DEFAULT: '#0F9F92',
         },
         // 表面色
         surface: {
           DEFAULT: '#FFFFFF',
-          muted: '#FAF5FF',
+          muted: '#F5F7FC',
         },
         // 描边
         border: {
-          line: 'rgba(124,58,237,0.1)',
+          line: 'rgba(54,86,176,0.12)',
         },
       },
       borderRadius: {

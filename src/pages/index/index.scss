@@ -31,13 +31,13 @@
 .index-page {
   min-height: 100vh;
   background: var(--color-surface-muted);
-  padding-bottom: 48px;
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
 }
 
 // ---- 头部 ----
 .index-header {
   position: relative;
-  padding: 80px 32px 48px;
+  padding: 56px 32px 48px;
   overflow: hidden;
 }
 
@@ -47,15 +47,26 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, #7C3AED 0%, #9333EA 50%, #6D28D9 100%);
-  border-radius: 0 0 48px 48px;
+  background: linear-gradient(135deg, #111C44 0%, #29478F 58%, #17616A 100%);
+  border-radius: 0 0 32px 32px;
+}
+
+.header-kicker {
+  position: relative;
+  display: block;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 22px;
+  line-height: 1.4;
+  z-index: 1;
 }
 
 .header-title {
   position: relative;
   display: block;
-  font-size: 44px;
+  margin-top: 8px;
+  font-size: 48px;
   font-weight: 700;
+  line-height: 1.25;
   color: #FFFFFF;
   z-index: 1;
 }
@@ -63,107 +74,44 @@
 .header-subtitle {
   position: relative;
   display: block;
-  font-size: 24px;
-  color: rgba(255, 255, 255, 0.7);
-  letter-spacing: 4px;
-  margin-top: 8px;
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.82);
+  letter-spacing: 0;
+  margin-top: 10px;
   z-index: 1;
 }
 
 // ---- 内容区 ----
 .index-content {
-  padding: 0 24px;
-  margin-top: -16px;
+  padding: 0 32px;
+  margin-top: -20px;
   position: relative;
   z-index: 2;
-}
-
-// ---- 主卡片 ----
-.index-card-main {
-  padding: 40px 32px;
-  text-align: center;
-  margin-bottom: 24px;
-}
-
-.card-main-icon {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(147, 51, 234, 0.1));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 20px;
-}
-
-.card-main-icon-text {
-  font-size: 44px;
-  line-height: 1;
-}
-
-.card-main-title {
-  display: block;
-  font-size: 36px;
-  font-weight: 700;
-  color: var(--color-brand-fg);
-  margin-bottom: 12px;
-}
-
-.card-main-desc {
-  display: block;
-  font-size: 28px;
-  color: #9CA3AF;
-  line-height: 1.5;
-  margin-bottom: 32px;
-}
-
-.card-main-btn {
-  width: 100%;
-}
-
-.card-main-btn-text {
-  color: #FFFFFF;
-  font-size: 32px;
-  font-weight: 600;
 }
 
 // ---- 快捷入口 ----
 .index-quick-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 24px;
+}
+
+.quick-item-shell {
+  flex: 0 0 calc(50% - 12px);
+  min-width: 0;
 }
 
 .quick-item {
-  flex: 0 0 calc(50% - 8px);
-  padding: 32px 24px;
-  text-align: center;
-  transition: transform 0.15s;
-}
-
-.quick-item-hover {
-  transform: scale(0.96);
-}
-
-.quick-icon {
-  font-size: 48px;
-  display: block;
-  margin-bottom: 12px;
-}
-
-.quick-label {
-  font-size: 28px;
-  font-weight: 500;
-  color: var(--color-brand-fg);
+  width: 100%;
 }
 
 // ---- 底部 ----
 .index-footer {
-  padding: 48px 32px 32px;
+  padding: 40px 32px 24px;
   text-align: center;
 }
 
 .footer-text {
-  font-size: 22px;
-  color: #D1D5DB;
+  font-size: 24px;
+  color: #98A2B3;
 }

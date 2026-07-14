@@ -19,7 +19,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, #7C3AED 0%, #9333EA 50%, #6D28D9 100%);
+  background: linear-gradient(135deg, #111C44 0%, #29478F 58%, #17616A 100%);
   border-radius: 0 0 48px 48px;
 }
 
@@ -86,12 +86,47 @@
 }
 
 .mine-item-hover {
-  background: rgba(124, 58, 237, 0.04);
+  background: rgba(54, 86, 176, 0.05);
 }
 
 .mine-item-icon {
-  font-size: 36px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-right: 20px;
+  border-radius: 14px;
+  background: #EEF1F6;
+  color: #344054;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mine-item-icon-blue {
+  background: #E9EEFF;
+  color: #3656B0;
+}
+
+.mine-item-icon-cyan {
+  background: #E4F7F5;
+  color: #0F7B73;
+}
+
+.mine-item-icon-green {
+  background: #EAF8F0;
+  color: #18794E;
+}
+
+.mine-item-icon-slate {
+  background: #EEF1F6;
+  color: #344054;
+}
+
+.mine-item-icon-danger {
+  background: #FEF2F2;
+  color: #B91C1C;
 }
 
 .mine-item-label {
@@ -101,10 +136,39 @@
   color: var(--color-brand-fg);
 }
 
+.mine-item-meta {
+  flex: 0 0 auto;
+  margin-right: 12px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: #F3F4F6;
+  color: #6B7280;
+  font-size: 22px;
+}
+
+.mine-item-meta-verified {
+  background: #ECFDF3;
+  color: #047857;
+}
+
+.mine-item-meta-pending {
+  background: #FFF7ED;
+  color: #C2410C;
+}
+
+.mine-item-meta-rejected {
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
 .mine-item-arrow {
   font-size: 36px;
   color: #D1D5DB;
   font-weight: 300;
+}
+
+.mine-item-danger .mine-item-label {
+  color: #B91C1C;
 }
 
 // ---- 退出登录 ----

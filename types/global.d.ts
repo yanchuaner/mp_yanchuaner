@@ -17,10 +17,10 @@ declare namespace NodeJS {
   interface ProcessEnv {
     TARO_ENV: 'weapp' | 'h5' | 'alipay' | 'swan' | 'tt' | 'qq' | 'jd' | 'harmony'
     NODE_ENV: 'development' | 'production'
-    API_BASE_URL: string
+    MP_API_BASE_URL?: string
+    MP_DEV_MOCK_LOGIN_ENABLED?: string
   }
 }
 
-// Taro 4.x 页面配置类型
-declare function definePageConfig(config: Record<string, unknown>): Record<string, unknown>
-declare function defineAppConfig(config: Record<string, unknown>): Record<string, unknown>
+declare const API_BASE_URL: string
+declare const MP_DEV_MOCK_LOGIN_ENABLED: boolean

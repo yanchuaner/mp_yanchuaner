@@ -4,12 +4,12 @@
 
 /* 设计令牌 — CSS 变量层（小程序环境中通过 CSS 变量实现） */
 page {
-  --color-brand: #7C3AED;
-  --color-brand-fg: #4C1D95;
-  --color-accent: #22C55E;
+  --color-brand: #3656B0;
+  --color-brand-fg: #1D2A57;
+  --color-accent: #0F9F92;
   --color-surface: #FFFFFF;
-  --color-surface-muted: #FAF5FF;
-  --color-border-line: rgba(124, 58, 237, 0.1);
+  --color-surface-muted: #F5F7FC;
+  --color-border-line: rgba(54, 86, 176, 0.12);
 
   --radius-btn: 12px;
   --radius-card: 16px;

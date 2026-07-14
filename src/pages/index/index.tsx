@@ -1,88 +1,92 @@
 // ============================================================
-// 首页 — 校友信息 + 快捷入口
-// 与 Web 端首页风格一致：品牌紫渐变头部 + 毛玻璃卡片
+// 首页 - 品牌信息与核心服务入口
 // ============================================================
 
-import { View, Text, Image } from '@tarojs/components'
-import Taro, { useDidShow } from '@tarojs/taro'
-import { useState } from 'react'
+import { View, Text } from '@tarojs/components'
+import Taro from '@tarojs/taro'
+import { ActionCard } from '@/components/Card'
 import { useAuth } from '@/hooks/useAuth'
-import GlassCard from '@/components/GlassCard'
 import './index.scss'
 
 export default function IndexPage() {
-  const { isLoggedIn, checking } = useAuth()
-  const [ready, setReady] = useState(false)
+  const { checking, isLoggedIn } = useAuth()
 
-  useDidShow(() => {
-    setReady(true)
-  })
+  const openProtected = (url: string, tab = false) => {
+    if (checking) return
+    if (!isLoggedIn) {
+      void Taro.navigateTo({ url: '/pages/login/login' })
+      return
+    }
+    if (tab) {
+      void Taro.switchTab({ url })
+    } else {
+      void Taro.navigateTo({ url })
+    }
+  }
 
   // 等待检查登录状态
-  if (!ready || checking) {
+  if (checking) {
     return (
       <View className='index-loading'>
         <View className='loading-spinner' />
-        <Text className='loading-text'>正在进入燕中校友数字母港...</Text>
+        <Text className='loading-text'>正在进入燕中校友汇...</Text>
       </View>
     )
   }
 
-  // 未登录 → 跳转登录页
-  if (!isLoggedIn) {
-    Taro.redirectTo({ url: '/pages/login/login' })
-    return null
-  }
-
   return (
     <View className='index-page'>
-      {/* 头部品牌区 */}
       <View className='index-header'>
         <View className='header-bg' />
-        <Text className='header-title'>燕中校友数字母港</Text>
-        <Text className='header-subtitle'>YANCHUANER ALUMNI HUB</Text>
+        <Text className='header-kicker'>深圳市燕川中学</Text>
+        <Text className='header-title'>燕中校友汇</Text>
+        <Text className='header-subtitle'>连接同窗，服务校友</Text>
       </View>
 
-      {/* 校友纪念卡入口 */}
       <View className='index-content'>
-        <GlassCard className='index-card-main'>
-          <View className='card-main-icon'>
-            <Text className='card-main-icon-text'>🎓</Text>
-          </View>
-          <Text className='card-main-title'>电子校友纪念卡</Text>
-          <Text className='card-main-desc'>
-            生成专属校友纪念卡，保存到相册或分享给同学
-          </Text>
-          <View className='btn-primary card-main-btn'>
-            <Text className='card-main-btn-text'>查看我的纪念卡</Text>
-          </View>
-        </GlassCard>
-
-        {/* 快捷入口 */}
         <View className='index-quick-grid'>
-          <View className='card quick-item' hoverClass='quick-item-hover'>
-            <Text className='quick-icon'>📇</Text>
-            <Text className='quick-label'>校友通讯录</Text>
+          <View className='quick-item-shell'>
+            <ActionCard
+              className='quick-item'
+              icon='讯'
+              label='校友动态'
+              tone='blue'
+              onTap={() => openProtected('/pages/news/news')}
+            />
           </View>
-          <View className='card quick-item' hoverClass='quick-item-hover'>
-            <Text className='quick-icon'>🎉</Text>
-            <Text className='quick-label'>校友活动</Text>
+          <View className='quick-item-shell'>
+            <ActionCard
+              className='quick-item'
+              icon='聚'
+              label='活动报名'
+              tone='cyan'
+              onTap={() => openProtected('/pages/events/events', true)}
+            />
           </View>
-          <View className='card quick-item' hoverClass='quick-item-hover'>
-            <Text className='quick-icon'>📰</Text>
-            <Text className='quick-label'>校友新闻</Text>
+          <View className='quick-item-shell'>
+            <ActionCard
+              className='quick-item'
+              icon='证'
+              label='身份认证'
+              tone='green'
+              onTap={() => openProtected('/pages/verification/verification')}
+            />
           </View>
-          <View className='card quick-item' hoverClass='quick-item-hover'>
-            <Text className='quick-icon'>📍</Text>
-            <Text className='quick-label'>城市分布</Text>
+          <View className='quick-item-shell'>
+            <ActionCard
+              className='quick-item'
+              icon='我'
+              label='个人中心'
+              tone='slate'
+              onTap={() => openProtected('/pages/mine/mine', true)}
+            />
           </View>
         </View>
       </View>
 
-      {/* 底部提示 */}
       <View className='index-footer'>
         <Text className='footer-text'>
-          深圳市燕川中学校友会 · 公益数字平台
+          燕中校友会 · 公益服务项目
         </Text>
       </View>
     </View>

@@ -1,8 +1,8 @@
 {
   "miniprogramRoot": "dist/",
-  "projectname": "miniapp_yanchuaner",
-  "description": "燕中校友数字母港 - 微信小程序",
-  "appid": "wx0000000000000000",
+  "projectname": "mp_yanchuaner",
+  "description": "燕中校友汇微信小程序",
+  "appid": "wxd3ea8acfd20024f9",
   "setting": {
     "urlCheck": true,
     "es6": true,
@@ -29,7 +29,18 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "compileWorklet": false,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true
   },
   "compileType": "miniprogram",
   "libVersion": "3.5.0",
@@ -41,5 +52,6 @@
   "editorSetting": {
     "tabIndent": "insertSpaces",
     "tabSize": 2
-  }
+  },
+  "simulatorPluginLibVersion": {}
 }
